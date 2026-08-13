@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diário de Bordo — Inglês em 90 Dias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#161A24;
+    --navy-2:#1E2433;
+    --navy-line: rgba(237,230,214,0.09);
+    --gold:#C7A046;
+    --gold-dim: rgba(199,160,70,0.16);
+    --moss:#5C8368;
+    --moss-dim: rgba(92,131,104,0.18);
+    --rust:#A6503B;
+    --paper:#F6F0E3;
+    --paper-2:#EEE5D0;
+    --ink:#2A241D;
+    --ink-dim:#847A69;
+    --cream:#EDE6D6;
+    --cream-dim: rgba(237,230,214,0.55);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:'Space Grotesk', sans-serif;
+    background:var(--navy);
+    color:var(--cream);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex;min-height:100vh;}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:280px;
+    min-width:280px;
+    background:var(--navy);
+    border-right:1px solid var(--navy-line);
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    position:sticky;
+    top:0;
+  }
+  .brand{
+    padding:22px 20px 14px;
+    border-bottom:1px solid var(--navy-line);
+  }
+  .brand .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  .brand h1{
+    font-family:'Fraunces', serif;
+    font-size:22px;
+    font-weight:600;
+    margin:6px 0 0;
+    line-height:1.15;
+  }
+  .progress-block{
+    padding:16px 20px;
+    border-bottom:1px solid var(--navy-line);
+  }
+  .progress-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:26px;
+    color:var(--gold);
+  }
+  .progress-num span{font-size:14px;color:var(--cream-dim);}
+  .progress-bar{
+    height:4px;
+    background:var(--navy-2);
+    border-radius:2px;
+    margin-top:10px;
+    overflow:hidden;
+  }
+  .progress-bar-fill{
+    height:100%;
+    background:var(--gold);
+    transition:width .4s ease;
+  }
+  .phase-label{
+    margin-top:10px;
+    font-size:12px;
+    color:var(--cream-dim);
+  }
+  .practice-btn{
+    margin:14px 20px 6px;
+    padding:10px 12px;
+    background:var(--gold-dim);
+    border:1px solid var(--gold);
+    color:var(--gold);
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    font-weight:600;
+    border-radius:6px;
+    cursor:pointer;
+  }
+  .practice-btn:hover{background:var(--gold);color:var(--navy);}
+
+  .trail{
+    flex:1;
+    overflow-y:auto;
+    padding:14px 0 30px;
+  }
+  .week-group{padding:0 14px;margin-bottom:6px;}
+  .week-head{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    color:rgba(237,230,214,0.4);
+    padding:10px 6px 4px;
+  }
+  .day-chip{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 10px;
+    border-radius:6px;
+    cursor:pointer;
+    position:relative;
+    margin:1px 0;
+  }
+  .day-chip:hover{background:var(--navy-2);}
+  .day-chip.selected{background:var(--gold-dim);}
+  .day-chip .num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    width:20px;
+    text-align:right;
+    color:var(--cream-dim);
+  }
+  .day-chip .title{
+    font-size:12.5px;
+    color:var(--cream);
+    flex:1;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .day-chip.locked .title, .day-chip.locked .num{color:rgba(237,230,214,0.28);}
+  .day-chip.completed .title{color:var(--moss);}
+  .status-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+  .status-dot.locked{background:transparent;border:1px solid rgba(237,230,214,0.25);}
+  .status-dot.active{background:var(--gold);box-shadow:0 0 0 3px var(--gold-dim);}
+  .status-dot.review{background:var(--rust);}
+  .status-dot.completed{background:var(--moss);}
+
+  /* ---------- MAIN STAGE ---------- */
+  .stage{
+    flex:1;
+    background:var(--paper);
+    color:var(--ink);
+    min-height:100vh;
+    padding:40px 48px 80px;
+    overflow-y:auto;
+  }
+  .stage-inner{max-width:720px;margin:0 auto;}
+  .locked-msg, .loading-msg{
+    max-width:480px;
+    margin:80px auto;
+    text-align:center;
+  }
+  .locked-msg .lock-icon{font-size:34px;margin-bottom:14px;}
+  .locked-msg h2{font-family:'Fraunces', serif;font-size:22px;margin:0 0 8px;}
+  .locked-msg p{color:var(--ink-dim);font-size:14px;line-height:1.5;}
+
+  .day-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .long-tag{
+    background:var(--rust);
+    color:var(--paper);
+    padding:2px 7px;
+    border-radius:4px;
+    font-size:9.5px;
+    letter-spacing:0.06em;
+  }
+  h2.day-title{
+    font-family:'Fraunces', serif;
+    font-size:30px;
+    font-weight:600;
+    margin:6px 0 26px;
+    line-height:1.2;
+  }
+
+  .section{
+    margin-bottom:30px;
+    padding-bottom:28px;
+    border-bottom:1px solid rgba(42,36,29,0.1);
+  }
+  .section:last-of-type{border-bottom:none;}
+  .section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    margin-bottom:10px;
+  }
+
+  textarea.notes{
+    width:100%;
+    min-height:160px;
+    background:
+      repeating-linear-gradient(var(--paper-2), var(--paper-2) 27px, rgba(42,36,29,0.14) 28px);
+    background-color:var(--paper-2);
+    border:1px solid rgba(42,36,29,0.15);
+    border-radius:8px;
+    padding:10px 14px;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:14.5px;
+    line-height:28px;
+    color:var(--ink);
+    resize:vertical;
+  }
+  textarea.notes:focus{outline:2px solid var(--gold);outline-offset:1px;}
+
+  .row-input{display:flex;gap:8px;margin-bottom:10px;}
+  input[type="text"], textarea.small{
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13.5px;
+    padding:9px 12px;
+    border-radius:6px;
+    border:1px solid rgba(42,36,29,0.2);
+    background:#fff;
+    color:var(--ink);
+  }
+  input[type="text"]{flex:1;}
+  .btn{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:13px;
+    padding:9px 15px;
+    border-radius:6px;
+    border:none;
+    cursor:pointer;
+  }
+  .btn-primary{background:var(--ink);color:var(--paper);}
+  .btn-primary:hover{background:#000;}
+  .btn-gold{background:var(--gold);color:var(--navy);}
+  .btn-gold:hover{opacity:.88;}
+  .btn-ghost{background:transparent;border:1px solid rgba(42,36,29,0.25);color:var(--ink);}
+  .btn-ghost:hover{background:rgba(42,36,29,0.06);}
+
+  .link-list, .card-list{list-style:none;padding:0;margin:8px 0 0;}
+  .link-list li{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:8px 12px;background:#fff;border-radius:6px;margin-bottom:6px;font-size:13.5px;
+  }
+  .link-list a{color:var(--ink);text-decoration:underline;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:520px;}
+  .remove-x{cursor:pointer;color:var(--rust);font-weight:700;padding:0 4px;background:none;border:none;font-size:14px;}
+
+  .card-list li{
+    background:#fff;border-radius:8px;padding:12px 14px;margin-bottom:8px;
+    display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+  }
+  .card-list .fb{font-size:13.5px;line-height:1.5;}
+  .card-list .fb b{display:block;color:var(--ink);}
+  .card-list .fb span{color:var(--ink-dim);}
+
+  .flash-form{display:grid;gap:8px;margin-bottom:6px;}
+  textarea.small{width:100%;min-height:44px;resize:vertical;}
+
+  .complete-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    background:var(--navy);color:var(--cream);
+    padding:18px 22px;border-radius:10px;margin-top:8px;
+  }
+  .complete-bar p{margin:0;font-size:13px;color:var(--cream-dim);}
+  .completed-flag{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--moss-dim);color:var(--moss);
+    padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;
+  }
+
+  .review-card{
+    background:#fff;border-radius:12px;padding:34px 30px;text-align:center;cursor:pointer;
+    min-height:130px;display:flex;align-items:center;justify-content:center;
+    font-size:16px;line-height:1.5;box-shadow:0 1px 3px rgba(0,0,0,0.06);
+  }
+  .review-hint{text-align:center;font-size:11.5px;color:var(--ink-dim);margin-top:8px;font-family:'IBM Plex Mono', monospace;}
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(22,26,36,0.82);
+    display:none;align-items:center;justify-content:center;z-index:50;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{
+    background:var(--paper);color:var(--ink);border-radius:14px;
+    width:min(520px, 90vw);padding:32px;
+  }
+  .modal h3{font-family:'Fraunces', serif;margin:0 0 4px;font-size:22px;}
+  .modal .sub{color:var(--ink-dim);font-size:13px;margin-bottom:20px;}
+  .flip-card{
+    background:#fff;border-radius:12px;padding:40px 24px;text-align:center;
+    min-height:140px;display:flex;align-items:center;justify-content:center;
+    font-size:17px;cursor:pointer;margin-bottom:18px;box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  }
+  .modal-actions{display:flex;gap:10px;justify-content:space-between;}
+  .modal-close{position:absolute;top:18px;right:20px;background:none;border:none;font-size:20px;color:var(--ink-dim);cursor:pointer;}
+  .modal{position:relative;}
+  .empty-state{text-align:center;color:var(--ink-dim);padding:30px 0;font-size:14px;}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="eyebrow">Trilha de 90 dias</div>
+      <h1>Diário de Bordo — Inglês</h1>
+    </div>
+    <div class="progress-block">
+      <div class="progress-num" id="progressNum">0<span> / 90 dias</span></div>
+      <div class="progress-bar"><div class="progress-bar-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="phase-label" id="phaseLabel">Fase 1 — Fundamentos</div>
+    </div>
+    <button class="practice-btn" id="openPracticeBtn">🧠 Praticar todos os flashcards</button>
+    <div style="display:flex;gap:8px;padding:0 20px 10px;">
+      <button class="practice-btn" id="exportBtn" style="flex:1;margin:0;">⬇️ Exportar</button>
+      <button class="practice-btn" id="importBtn" style="flex:1;margin:0;">⬆️ Importar</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none;">
+    </div>
+    <div class="trail" id="trail"></div>
+  </aside>
+
+  <main class="stage">
+    <div class="stage-inner" id="stage"></div>
+  </main>
+</div>
+
+<div class="modal-overlay" id="practiceModal">
+  <div class="modal">
+    <button class="modal-close" id="closePracticeBtn">✕</button>
+    <h3>Praticar flashcards</h3>
+    <div class="sub" id="practiceSub">Clique no card para virar</div>
+    <div id="practiceBody"></div>
+  </div>
+</div>
+
+<script>
+/* ---------------- SCHEDULE DATA (day, título, aula longa?) ---------------- */
+const SCHEDULE = [
+[1,"01 — Alfabeto em inglês",false],[2,"02 — Auxiliares e modais verbais",false],
+[3,"03 — Fonética: diferença entre CH e SH",true],[4,"04 — Como negar uma frase",true],
+[5,"05 — Demonstrativos",false],[6,"06 — Como conjugar qualquer verbo",true],
+[null,"Revisão da Semana 1",false],
+[7,"07 — In, on, at (local e endereços)",false],[8,"08 — Números em inglês",true],
+[9,"09 — Como fazer perguntas",false],[10,"10 — Verbos de comunicação",false],
+[11,"11 — Posições em inglês",false],[12,"12 — Preposições de tempo",true],
+[null,"Revisão da Semana 2",false],
+[13,"13 — Perguntas no passado",false],[14,"14 — O verdadeiro significado de 'must'",false],
+[15,"15 — Pronomes pessoais, objeto e possessivos",true],[16,"16 — Verbo to be de uma vez por todas",false],
+[17,"17 — Very, much, many & a lot of",false],[18,"18 — 'Like' como preposição",false],
+[null,"Revisão da Semana 3",false],
+[19,"19 — Ordem das palavras numa pergunta",true],[20,"20 — Too, so, very",false],
+[21,"21 — Cuidado ao usar 'only'",false],[22,"22 — Pronome de posse oculto",false],
+[23,"23 — O som do 'TH'",false],[24,"24 — Plurais",true],
+[null,"Revisão da Semana 4 · fim da Fase 1",false],
+[25,"25 — Tag-questions",true],[26,"26 — Wh-words",false],
+[27,"27 — Como responder rapidamente",true],[28,"28 — There is & there are",false],
+[29,"29 — Fonética: som do 'ED' no passado",false],[30,"30 — Expressões de frequência",false],
+[null,"Revisão da Semana 5",false],
+[31,"31 — Como usar 'mais' numa pergunta",false],[32,"32 — Contrações",false],
+[33,"33 — Was ou were",false],[34,"34 — How much x how many",false],
+[35,"35 — Phrasal verbs do cotidiano",false],[36,"36 — Dias da semana e meses",false],
+[null,"Revisão da Semana 6",false],
+[37,"37 — O gerúndio",false],[38,"38 — Verbo 'to get'",false],
+[39,"39 — A família em inglês",false],[40,"40 — Quando usar o 'to'",false],
+[41,"41 — Gonna & wanna",false],[42,"42 — Fonética: som das vogais",false],
+[null,"Revisão da Semana 7",false],
+[43,"43 — Numerais ordinais",false],[44,"44 — Palavras diferentes, mesma tradução",false],
+[45,"45 — Tudo sobre o passado",false],[46,"46 — Make x do",false],
+[47,"47 — Como dizer 'ponto'",false],[48,"48 — To x for",false],
+[null,"Revisão da Semana 8 · fim da Fase 2",false],
+[49,"49 — Present perfect",false],[50,"50 — 'ing' após preposição",false],
+[51,"51 — In, on, at (posicionamento)",false],[52,"52 — This, that, these, those",false],
+[53,"53 — A ou an",false],[54,"54 — Causative verbs (let, make, get, have)",false],
+[null,"Revisão da Semana 9",false],
+[55,"55 — Which ou that",false],[56,"56 — Comparativos e superlativos",false],
+[57,"57 — Verbo 'to run'",false],[58,"58 — Quando usar 'it'",false],
+[59,"59 — Como falar as horas",true],[60,"60 — Will x going to",false],
+[null,"Revisão da Semana 10",false],
+[61,"61 — Móveis e eletrodomésticos",true],[62,"62 — Som das vogais duplas",false],
+[63,"63 — Pronomes reflexivos",false],[64,"64 — Active voice & passive voice",false],
+[65,"65 — Pronúncia nativa de palavras encurtadas",false],[66,"66 — 'Go' e suas preposições",false],
+[null,"Revisão da Semana 11 · fim da Fase 3",false],
+[67,"67 — Direções",false],[68,"68 — Problemas de saúde",false],
+[69,"69 — Usos do 'over'",false],[70,"70 — Erros comuns em inglês",false],
+[71,"71 — Pesos, medidas e temperaturas",false],[72,"72 — Something, anything, nothing",false],
+[null,"Revisão da Semana 12",false],
+[73,"73 — Nomes de moedas",false],[74,"74 — Entrevista de emprego",false],
+[75,"75 — Os adjetivos",false],[76,"76 — Abreviações e siglas da internet",false],
+[77,"77 — Britânico x Americano",false],[78,"78 — Palavras homófonas · Teste final geral",false],
+];
+
+const STORAGE_KEY = "ingles90-dias";
+let state = null;
+let selectedDay = 1;
+
+function defaultState(){
+  return SCHEDULE.map((s,i)=>({
+    day:i+1,
+    aula:s[0],
+    title:s[1],
+    isReview:s[0]===null,
+    isLong:s[2],
+    status: i===0 ? "active" : "locked",
+    notes:"",
+    videoLinks:[],
+    flashcards:[],
+    shadowing:"",
+    reading:"",
+    writingPrompt:"",
+    writingAnswer:"",
+    quiz:[],
+    completedAt:null
+  }));
+}
+function ensureFields(d){
+  if(d.shadowing===undefined) d.shadowing="";
+  if(d.reading===undefined) d.reading="";
+  if(d.writingPrompt===undefined) d.writingPrompt="";
+  if(d.writingAnswer===undefined) d.writingAnswer="";
+  if(d.quiz===undefined) d.quiz=[];
+  return d;
+}
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ return JSON.parse(raw).map(ensureFields); }
+    return defaultState();
+  }catch(e){
+    return defaultState();
+  }
+}
+
+let saveTimer=null;
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 700);
+}
+async function persist(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.error("Falha ao salvar progresso (localStorage cheio ou bloqueado)", e); }
+}
+
+function phaseFor(day){
+  if(day<=28) return "Fase 1 — Fundamentos";
+  if(day<=56) return "Fase 2 — Conexão e fluidez";
+  if(day<=84) return "Fase 3 — Transição p/ intermediário";
+  return "Reta final";
+}
+
+function renderSidebar(){
+  const completed = state.filter(d=>d.status==="completed").length;
+  document.getElementById("progressNum").innerHTML = completed + "<span> / 90 dias</span>";
+  document.getElementById("progressFill").style.width = (completed/90*100)+"%";
+  document.getElementById("phaseLabel").textContent = phaseFor(Math.max(completed,1));
+
+  const trail = document.getElementById("trail");
+  trail.innerHTML = "";
+  let weekNum = null, weekEl = null;
+  state.forEach(d=>{
+    const w = Math.ceil(d.day/7);
+    if(w!==weekNum){
+      weekNum=w;
+      weekEl = document.createElement("div");
+      weekEl.className="week-group";
+      weekEl.innerHTML = `<div class="week-head">Semana ${w}</div>`;
+      trail.appendChild(weekEl);
+    }
+    const chip = document.createElement("div");
+    chip.className = "day-chip " + d.status + (d.day===selectedDay?" selected":"");
+    chip.innerHTML = `<span class="status-dot ${d.status}"></span>
+      <span class="num">${d.day}</span>
+      <span class="title">${d.title}</span>`;
+    chip.onclick = ()=>{ if(d.status!=="locked"){ selectedDay=d.day; renderAll(); } };
+    weekEl.appendChild(chip);
+  });
+}
+
+function renderStage(){
+  const stage = document.getElementById("stage");
+  const d = state[selectedDay-1];
+
+  if(d.status==="locked"){
+    stage.innerHTML = `<div class="locked-msg">
+      <div class="lock-icon">🔒</div>
+      <h2>Dia ${d.day} ainda bloqueado</h2>
+      <p>Conclua o dia anterior para desbloquear este. Sua trilha avança um passo de cada vez — sem pular etapa.</p>
+    </div>`;
+    return;
+  }
+
+  if(d.status==="review"){
+    const prev = state[selectedDay-2];
+    const cards = prev ? prev.flashcards : [];
+    stage.innerHTML = `
+      <div class="day-eyebrow">Antes de começar · Dia ${d.day}</div>
+      <h2 class="day-title">Revisão rápida do Dia ${prev.day}</h2>
+      ${cards.length ? `
+        <div id="reviewCard" class="review-card">Clique para começar a revisão</div>
+        <div class="review-hint" id="reviewHint">${cards.length} card(s) para revisar</div>
+      ` : `<div class="empty-state">Você não deixou flashcards no dia anterior — pode seguir direto.</div>`}
+      <div style="margin-top:24px;text-align:right;">
+        <button class="btn btn-gold" id="unlockDayBtn">Concluir revisão e liberar o Dia ${d.day} →</button>
+      </div>
+    `;
+    if(cards.length){
+      let idx=0, showingBack=false;
+      const cardEl = document.getElementById("reviewCard");
+      const hintEl = document.getElementById("reviewHint");
+      function draw(){
+        if(idx>=cards.length){
+          cardEl.textContent = "Revisão concluída ✓";
+          hintEl.textContent = "Pode liberar o novo dia.";
+          return;
+        }
+        cardEl.textContent = showingBack ? cards[idx].back : cards[idx].front;
+        hintEl.textContent = `Card ${idx+1} de ${cards.length} — clique para virar`;
+      }
+      cardEl.onclick = ()=>{
+        if(showingBack){ showingBack=false; idx++; } else { showingBack=true; }
+        draw();
+      };
+      draw();
+    }
+    document.getElementById("unlockDayBtn").onclick = ()=>{
+      d.status="active";
+      scheduleSave();
+      renderAll();
+    };
+    return;
+  }
+
+  // active or completed
+  const isDone = d.status==="completed";
+  stage.innerHTML = `
+    <div class="day-eyebrow">
+      Dia ${d.day} ${d.aula ? "· Aula " + d.aula : ""}
+      ${d.isLong ? '<span class="long-tag">AULA LONGA — 1.25x</span>' : ""}
+    </div>
+    <h2 class="day-title">${d.title}</h2>
+
+    <div class="section">
+      <div class="section-label">🎥 Vídeo(s) — aula + listening extra</div>
+      ${isDone ? "" : `<div class="row-input">
+        <input type="text" id="videoInput" placeholder="Cole o link do vídeo aqui">
+        <button class="btn btn-ghost" id="addVideoBtn">Adicionar</button>
+      </div>`}
+      <ul class="link-list" id="videoList"></ul>
+    </div>
+
+    <div class="section">
+      <div class="section-label">✍️ Anotações (enquanto assiste)</div>
+      <textarea class="notes" id="notesArea" placeholder="Vá anotando aqui o que aprendeu, palavras novas, dúvidas..." ${isDone?"readonly":""}>${d.notes||""}</textarea>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🗣️ Shadowing (frases que o Claude te passar)</div>
+      <textarea class="notes" id="shadowingArea" style="min-height:100px;" placeholder="Cole aqui as frases de shadowing do dia..." ${isDone?"readonly":""}>${d.shadowing||""}</textarea>
+    </div>
+
+    <div class="section">
+      <div class="section-label">📖 Leitura (texto do dia)</div>
+      <textarea class="notes" id="readingArea" style="min-height:100px;" placeholder="Cole aqui o texto de leitura do dia..." ${isDone?"readonly":""}>${d.reading||""}</textarea>
+    </div>
+
+    <div class="section">
+      <div class="section-label">✍️ Escrita</div>
+      <div style="font-size:12.5px;color:var(--ink-dim);margin-bottom:6px;">Proposta (cole o que o Claude pedir):</div>
+      <textarea class="small" id="writingPromptArea" style="min-height:60px;width:100%;margin-bottom:10px;" ${isDone?"readonly":""}>${d.writingPrompt||""}</textarea>
+      <div style="font-size:12.5px;color:var(--ink-dim);margin-bottom:6px;">Sua resposta:</div>
+      <textarea class="notes" id="writingAnswerArea" style="min-height:100px;" placeholder="Escreva suas frases aqui e depois cole no chat pra eu corrigir..." ${isDone?"readonly":""}>${d.writingAnswer||""}</textarea>
+    </div>
+
+    <div class="section">
+      <div class="section-label">🧠 Flashcards do dia (Anki)</div>
+      ${isDone ? "" : `<div class="flash-form">
+        <textarea class="small" id="cardFront" placeholder="Frente (frase em inglês)"></textarea>
+        <textarea class="small" id="cardBack" placeholder="Verso (tradução / explicação)"></textarea>
+        <div><button class="btn btn-ghost" id="addCardBtn">+ Adicionar flashcard</button></div>
+      </div>`}
+      <ul class="card-list" id="cardList"></ul>
+    </div>
+
+    <div class="section">
+      <div class="section-label">❓ Questões (cole as que o Claude te der)</div>
+      ${isDone ? "" : `<div class="flash-form">
+        <textarea class="small" id="quizQ" placeholder="Pergunta"></textarea>
+        <input type="text" id="quizOpt0" placeholder="Opção A">
+        <input type="text" id="quizOpt1" placeholder="Opção B">
+        <input type="text" id="quizOpt2" placeholder="Opção C">
+        <input type="text" id="quizOpt3" placeholder="Opção D">
+        <select id="quizCorrect" style="padding:9px;border-radius:6px;border:1px solid rgba(42,36,29,0.2);">
+          <option value="0">Correta: A</option>
+          <option value="1">Correta: B</option>
+          <option value="2">Correta: C</option>
+          <option value="3">Correta: D</option>
+        </select>
+        <div><button class="btn btn-ghost" id="addQuizBtn">+ Adicionar pergunta</button></div>
+      </div>`}
+      <div id="quizList"></div>
+    </div>
+
+    <div class="section" style="border-bottom:none;">
+      ${isDone ? `
+        <div class="complete-bar">
+          <div><span class="completed-flag">✓ Concluído</span></div>
+          <button class="btn btn-ghost" id="reopenBtn" style="background:transparent;border-color:rgba(237,230,214,0.3);color:var(--cream);">Editar novamente</button>
+        </div>
+      ` : `
+        <div class="complete-bar">
+          <p>Depois de assistir, anotar e treinar, marque o dia como concluído para liberar a revisão do próximo.</p>
+          <button class="btn btn-gold" id="completeBtn">Marcar Dia ${d.day} como concluído ✓</button>
+        </div>
+      `}
+    </div>
+  `;
+
+  renderVideoList(d);
+  renderCardList(d);
+  renderQuizList(d);
+
+  if(!isDone){
+    document.getElementById("addVideoBtn").onclick = ()=>{
+      const inp = document.getElementById("videoInput");
+      if(inp.value.trim()){
+        d.videoLinks.push(inp.value.trim());
+        inp.value="";
+        scheduleSave();
+        renderVideoList(d);
+      }
+    };
+    document.getElementById("notesArea").oninput = (e)=>{
+      d.notes = e.target.value;
+      scheduleSave();
+    };
+    document.getElementById("shadowingArea").oninput = (e)=>{
+      d.shadowing = e.target.value;
+      scheduleSave();
+    };
+    document.getElementById("readingArea").oninput = (e)=>{
+      d.reading = e.target.value;
+      scheduleSave();
+    };
+    document.getElementById("writingPromptArea").oninput = (e)=>{
+      d.writingPrompt = e.target.value;
+      scheduleSave();
+    };
+    document.getElementById("writingAnswerArea").oninput = (e)=>{
+      d.writingAnswer = e.target.value;
+      scheduleSave();
+    };
+    document.getElementById("addQuizBtn").onclick = ()=>{
+      const q = document.getElementById("quizQ").value.trim();
+      const opts = [0,1,2,3].map(i=>document.getElementById("quizOpt"+i).value.trim());
+      const correct = parseInt(document.getElementById("quizCorrect").value,10);
+      if(q && opts.every(o=>o)){
+        d.quiz.push({q, options:opts, correct, userAnswer:null});
+        scheduleSave();
+        renderQuizList(d);
+        document.getElementById("quizQ").value="";
+        [0,1,2,3].forEach(i=>document.getElementById("quizOpt"+i).value="");
+      }
+    };
+    document.getElementById("addCardBtn").onclick = ()=>{
+      const f = document.getElementById("cardFront");
+      const b = document.getElementById("cardBack");
+      if(f.value.trim() && b.value.trim()){
+        d.flashcards.push({front:f.value.trim(), back:b.value.trim()});
+        f.value=""; b.value="";
+        scheduleSave();
+        renderCardList(d);
+      }
+    };
+    document.getElementById("completeBtn").onclick = ()=>{
+      d.status="completed";
+      d.completedAt = new Date().toISOString();
+      const next = state[d.day]; // index d.day == next day (0-based array, day is 1-based)
+      if(next){
+        next.status = d.flashcards.length ? "review" : "active";
+      }
+      scheduleSave();
+      renderAll();
+    };
+  } else {
+    document.getElementById("reopenBtn").onclick = ()=>{
+      d.status="active";
+      scheduleSave();
+      renderAll();
+    };
+  }
+}
+
+function renderQuizList(d){
+  const box = document.getElementById("quizList");
+  if(!box) return;
+  box.innerHTML = "";
+  if(!d.quiz.length){
+    box.innerHTML = `<div class="empty-state" style="padding:10px 0;">Nenhuma pergunta ainda.</div>`;
+    return;
+  }
+  const letters = ["A","B","C","D"];
+  d.quiz.forEach((item,qi)=>{
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "background:#fff;border-radius:8px;padding:14px 16px;margin-bottom:10px;";
+    let optsHtml = item.options.map((opt,oi)=>{
+      let bg = "background:var(--paper-2);";
+      if(item.userAnswer!==null){
+        if(oi===item.correct) bg = "background:var(--moss-dim);border:1px solid var(--moss);";
+        else if(oi===item.userAnswer) bg = "background:rgba(166,80,59,0.15);border:1px solid var(--rust);";
+      }
+      return `<button class="quiz-opt" data-qi="${qi}" data-oi="${oi}" style="display:block;width:100%;text-align:left;padding:8px 12px;margin-bottom:6px;border-radius:6px;border:1px solid rgba(42,36,29,0.15);cursor:pointer;font-family:'Space Grotesk',sans-serif;font-size:13.5px;${bg}">${letters[oi]}) ${opt}</button>`;
+    }).join("");
+    const removeBtn = d.status!=="completed" ? `<button class="remove-x" data-remove-quiz="${qi}" style="float:right;">✕</button>` : "";
+    wrap.innerHTML = `${removeBtn}<div style="font-size:14px;margin-bottom:10px;font-weight:600;">${item.q}</div>${optsHtml}`;
+    box.appendChild(wrap);
+  });
+  box.querySelectorAll(".quiz-opt").forEach(btn=>{
+    btn.onclick = ()=>{
+      const qi = parseInt(btn.dataset.qi,10), oi = parseInt(btn.dataset.oi,10);
+      if(d.quiz[qi].userAnswer===null){
+        d.quiz[qi].userAnswer = oi;
+        scheduleSave();
+        renderQuizList(d);
+      }
+    };
+  });
+  box.querySelectorAll("[data-remove-quiz]").forEach(btn=>{
+    btn.onclick = ()=>{
+      d.quiz.splice(parseInt(btn.dataset.removeQuiz,10),1);
+      scheduleSave();
+      renderQuizList(d);
+    };
+  });
+}
+
+function renderVideoList(d){
+  const ul = document.getElementById("videoList");
+  if(!ul) return;
+  ul.innerHTML = "";
+  if(!d.videoLinks.length){ 
+    if(d.status!=="completed"){ ul.innerHTML = `<div class="empty-state" style="padding:10px 0;">Nenhum vídeo adicionado ainda.</div>`; }
+    return;
+  }
+  d.videoLinks.forEach((url,i)=>{
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="${url}" target="_blank" rel="noopener">${url}</a>`;
+    if(d.status!=="completed"){
+      const btn = document.createElement("button");
+      btn.className="remove-x"; btn.textContent="✕";
+      btn.onclick = ()=>{ d.videoLinks.splice(i,1); scheduleSave(); renderVideoList(d); };
+      li.appendChild(btn);
+    }
+    ul.appendChild(li);
+  });
+}
+
+function renderCardList(d){
+  const ul = document.getElementById("cardList");
+  if(!ul) return;
+  ul.innerHTML = "";
+  if(!d.flashcards.length){
+    ul.innerHTML = `<div class="empty-state" style="padding:10px 0;">Nenhum flashcard ainda.</div>`;
+    return;
+  }
+  d.flashcards.forEach((c,i)=>{
+    const li = document.createElement("li");
+    li.innerHTML = `<div class="fb"><b>${c.front}</b><span>${c.back}</span></div>`;
+    if(d.status!=="completed"){
+      const btn = document.createElement("button");
+      btn.className="remove-x"; btn.textContent="✕";
+      btn.onclick = ()=>{ d.flashcards.splice(i,1); scheduleSave(); renderCardList(d); };
+      li.appendChild(btn);
+    }
+    ul.appendChild(li);
+  });
+}
+
+function renderAll(){
+  renderSidebar();
+  renderStage();
+}
+
+/* ---------------- PRACTICE MODAL (todos os flashcards) ---------------- */
+function allCards(){
+  let cards = [];
+  state.forEach(d=>{ d.flashcards.forEach(c=> cards.push(c)); });
+  return cards;
+}
+function shuffle(arr){
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+let practiceQueue = [];
+function openPractice(){
+  const cards = allCards();
+  document.getElementById("practiceModal").classList.add("open");
+  if(!cards.length){
+    document.getElementById("practiceBody").innerHTML = `<div class="empty-state">Você ainda não tem flashcards salvos. Complete alguns dias primeiro.</div>`;
+    document.getElementById("practiceSub").textContent = "";
+    return;
+  }
+  practiceQueue = shuffle(cards);
+  document.getElementById("practiceSub").textContent = "Clique no card para virar";
+  drawPractice();
+}
+function drawPractice(){
+  const body = document.getElementById("practiceBody");
+  if(!practiceQueue.length){
+    body.innerHTML = `<div class="empty-state">Sessão concluída! 🎉</div>`;
+    return;
+  }
+  let showingBack=false;
+  const c = practiceQueue[0];
+  body.innerHTML = `
+    <div class="flip-card" id="flipCard">${c.front}</div>
+    <div class="review-hint" style="margin-bottom:14px;">${practiceQueue.length} restante(s)</div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="hardBtn">Ainda não sei</button>
+      <button class="btn btn-gold" id="easyBtn">Já sei ✓</button>
+    </div>
+  `;
+  document.getElementById("flipCard").onclick = (e)=>{
+    showingBack=!showingBack;
+    e.target.textContent = showingBack ? c.back : c.front;
+  };
+  document.getElementById("hardBtn").onclick = ()=>{
+    practiceQueue.push(practiceQueue.shift());
+    drawPractice();
+  };
+  document.getElementById("easyBtn").onclick = ()=>{
+    practiceQueue.shift();
+    drawPractice();
+  };
+}
+
+document.getElementById("exportBtn").onclick = ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "progresso-ingles-" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  URL.revokeObjectURL(url);
+};
+document.getElementById("importBtn").onclick = ()=>{
+  document.getElementById("importFile").click();
+};
+document.getElementById("importFile").onchange = (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev)=>{
+    try{
+      const imported = JSON.parse(ev.target.result);
+      if(Array.isArray(imported) && imported.length===90){
+        state = imported;
+        scheduleSave();
+        renderAll();
+        alert("Progresso importado com sucesso!");
+      } else {
+        alert("Arquivo inválido — não parece ser um backup deste app.");
+      }
+    }catch(err){
+      alert("Não consegui ler esse arquivo.");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+};
+
+document.getElementById("openPracticeBtn").onclick = openPractice;
+document.getElementById("closePracticeBtn").onclick = ()=>{
+  document.getElementById("practiceModal").classList.remove("open");
+};
+
+/* ---------------- INIT ---------------- */
+(async function init(){
+  document.getElementById("stage").innerHTML = `<div class="loading-msg">Carregando seu progresso...</div>`;
+  state = await loadState();
+  renderAll();
+})();
+</script>
+</body>
+</html>
